@@ -1,0 +1,30 @@
+name: Bug report
+description: Report an incorrect validation or evidence result.
+title: "bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not paste credentials, private skill bodies, conversations, or unredacted home paths.
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Observed behavior
+      description: Include the command, redacted output, OS, Node version, and runtime version.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected evidence state
+      description: Explain which state should be yes, no, unknown, or not applicable, and why.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed secrets, conversations, private skill bodies, and absolute home paths.
+          required: true
+

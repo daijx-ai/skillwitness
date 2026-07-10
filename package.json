@@ -1,0 +1,44 @@
+{
+  "name": "skillwitness",
+  "version": "0.1.0",
+  "description": "Validate Agent Skills and prove exactly what each runtime path does—and does not—show.",
+  "type": "module",
+  "bin": {
+    "skillwitness": "./bin/skillwitness.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check bin/skillwitness.mjs && node --check src/*.mjs && node --test && node bin/skillwitness.mjs validate examples/portable-skill --strict",
+    "demo": "node bin/skillwitness.mjs report --demo --html docs/demo.html"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "bin",
+    "src",
+    "schema",
+    "action.yml",
+    "LICENSE",
+    "README.md"
+  ],
+  "keywords": [
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "cursor",
+    "openclaw",
+    "hermes-agent",
+    "developer-tools"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/daijx66-crypto/skillwitness.git"
+  },
+  "bugs": {
+    "url": "https://github.com/daijx66-crypto/skillwitness/issues"
+  },
+  "homepage": "https://daijx66-crypto.github.io/skillwitness/"
+}
+

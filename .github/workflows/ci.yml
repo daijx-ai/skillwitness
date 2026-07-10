@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run demo
+      - name: Verify generated demo is current
+        run: git diff --exit-code -- docs/demo.html
+      - name: Self-test the composite action
+        uses: ./
+        with:
+          path: examples/portable-skill
+      - name: Reject an invalid skill through the composite action
+        id: invalid_action
+        continue-on-error: true
+        uses: ./
+        with:
+          path: test/fixtures/invalid-skill
+      - name: Verify invalid Action result
+        if: steps.invalid_action.outcome != 'failure'
+        run: exit 1
+      - name: Verify package contents
+        run: npm pack --dry-run

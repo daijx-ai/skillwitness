@@ -1,0 +1,20 @@
+name: SkillWitness
+description: Validate portable Agent Skills without installing dependencies.
+author: daijx66-crypto
+branding:
+  icon: check-circle
+  color: green
+inputs:
+  path:
+    description: Skill directory or SKILL.md path to validate.
+    required: false
+    default: .
+runs:
+  using: composite
+  steps:
+    - name: Validate Agent Skill
+      env:
+        SKILLWITNESS_PATH: ${{ inputs.path }}
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/bin/skillwitness.mjs" validate "$SKILLWITNESS_PATH" --strict
+

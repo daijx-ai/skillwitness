@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://daijx66-crypto.github.io/skillwitness/skillwitness-report.schema.json",
+  "title": "SkillWitness report",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "readOnly",
+    "synthetic",
+    "scope",
+    "roots",
+    "instances",
+    "skills",
+    "relations",
+    "evidence",
+    "findings",
+    "summary"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "0.1" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "readOnly": { "const": true },
+    "synthetic": { "type": "boolean" },
+    "scope": { "$ref": "#/$defs/scope" },
+    "roots": { "type": "array", "items": { "$ref": "#/$defs/root" } },
+    "instances": { "type": "array", "items": { "$ref": "#/$defs/instance" } },
+    "skills": { "type": "array", "items": { "$ref": "#/$defs/skill" } },
+    "relations": { "type": "array", "items": { "$ref": "#/$defs/relation" } },
+    "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+    "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+    "summary": { "$ref": "#/$defs/summary" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "runtimeId": {
+      "enum": ["claude-code", "codex", "cursor", "openclaw", "hermes", "source"]
+    },
+    "state": {
+      "type": "object",
+      "required": ["state", "reason", "evidenceIds"],
+      "properties": {
+        "state": { "enum": ["yes", "no", "unknown", "not_applicable"] },
+        "reason": { "type": "string", "minLength": 1 },
+        "evidenceIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "scope": {
+      "type": "object",
+      "required": ["platforms", "sourceRoots"],
+      "properties": {
+        "platforms": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/runtimeId" },
+          "uniqueItems": true
+        },
+        "sourceRoots": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "root": {
+      "type": "object",
+      "required": ["id", "runtime", "kind", "origin", "eligibility", "precedence", "path"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "runtime": { "$ref": "#/$defs/runtimeId" },
+        "kind": { "enum": ["canonical", "cache", "legacy", "internal", "source", "extra"] },
+        "origin": { "type": "string", "minLength": 1 },
+        "eligibility": { "enum": ["yes", "no", "unknown", "not_applicable"] },
+        "precedence": { "type": ["integer", "null"] },
+        "maxDiscoveryDepth": { "type": ["integer", "null"], "minimum": 0 },
+        "path": { "type": "string", "minLength": 1 },
+        "exists": { "type": "boolean" },
+        "readable": { "type": "boolean" },
+        "complete": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "validationFinding": {
+      "type": "object",
+      "required": ["code"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "field": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "validation": {
+      "type": "object",
+      "required": ["status", "valid", "findings"],
+      "properties": {
+        "status": { "enum": ["valid", "invalid", "unsupported"] },
+        "valid": { "type": "boolean" },
+        "name": { "type": "string" },
+        "descriptionLength": { "type": "integer", "minimum": 0 },
+        "bodyLength": { "type": "integer", "minimum": 0 },
+        "byteLength": { "type": "integer", "minimum": 0 },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/validationFinding" } }
+      },
+      "additionalProperties": false
+    },
+    "instance": {
+      "type": "object",
+      "required": [
+        "id", "runtime", "rootId", "rootKind", "rootOrigin", "path", "name",
+        "nameSource", "contentHash", "symlink", "validation"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "runtime": { "$ref": "#/$defs/runtimeId" },
+        "rootId": { "type": "string", "minLength": 1 },
+        "rootKind": { "type": "string", "minLength": 1 },
+        "rootOrigin": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "nameSource": { "enum": ["frontmatter", "directory"] },
+        "contentHash": { "type": ["string", "null"] },
+        "symlink": { "type": "boolean" },
+        "validation": { "$ref": "#/$defs/validation" }
+      },
+      "additionalProperties": false
+    },
+    "runtimeState": {
+      "type": "object",
+      "required": [
+        "present", "portable_valid", "copied", "eligible_by_path",
+        "runtime_discovered", "enabled", "invoked", "instanceIds", "paths"
+      ],
+      "properties": {
+        "present": { "$ref": "#/$defs/state" },
+        "portable_valid": { "$ref": "#/$defs/state" },
+        "copied": { "$ref": "#/$defs/state" },
+        "eligible_by_path": { "$ref": "#/$defs/state" },
+        "runtime_discovered": { "$ref": "#/$defs/state" },
+        "enabled": { "$ref": "#/$defs/state" },
+        "invoked": { "$ref": "#/$defs/state" },
+        "instanceIds": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "paths": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      },
+      "additionalProperties": false
+    },
+    "skill": {
+      "type": "object",
+      "required": ["id", "name", "runtimes"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^skill:" },
+        "name": { "type": "string", "minLength": 1 },
+        "runtimes": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/runtimeId" },
+          "additionalProperties": { "$ref": "#/$defs/runtimeState" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "relation": {
+      "type": "object",
+      "required": ["type", "skill"],
+      "properties": {
+        "type": { "enum": ["alias", "copy", "drift", "same_content", "winner", "shadowed", "coexists", "collision_unknown"] },
+        "skill": { "type": "string", "minLength": 1 },
+        "runtime": { "$ref": "#/$defs/runtimeId" },
+        "instanceId": { "type": "string" },
+        "sourceInstanceId": { "type": "string" },
+        "instanceIds": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "path": { "type": "string" },
+        "paths": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "shadowedBy": { "type": "string" },
+        "contentHash": { "type": "string" },
+        "match": { "enum": ["exact", "drifted", "unknown"] },
+        "reason": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["id", "kind", "claim", "result"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["filesystem", "validation", "path", "content"] },
+        "runtime": { "$ref": "#/$defs/runtimeId" },
+        "claim": { "type": "string", "minLength": 1 },
+        "result": { "enum": ["yes", "no", "unknown"] },
+        "contentHash": { "type": "string" },
+        "locator": { "type": "string" },
+        "locators": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      },
+      "additionalProperties": false
+    },
+    "finding": {
+      "type": "object",
+      "required": ["code", "severity"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "severity": { "enum": ["info", "warning", "error"] },
+        "runtime": { "$ref": "#/$defs/runtimeId" },
+        "skill": { "type": "string" },
+        "field": { "type": "string" },
+        "path": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "required": ["instances", "skills", "errors", "warnings", "unknownStates"],
+      "properties": {
+        "instances": { "type": "integer", "minimum": 0 },
+        "skills": { "type": "integer", "minimum": 0 },
+        "errors": { "type": "integer", "minimum": 0 },
+        "warnings": { "type": "integer", "minimum": 0 },
+        "unknownStates": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,20 @@
+name: Release smoke
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tagged-action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: daijx66-crypto/skillwitness@v0.1.0
+        with:
+          path: examples/portable-skill
+
