@@ -45,6 +45,7 @@ function add(list, runtime, path, options) {
     id: `${runtime}:${options.kind}:${index}`,
     runtime,
     path: resolve(path),
+    boundary: resolve(options.boundary || dirname(path)),
     kind: options.kind,
     origin: options.origin || options.kind,
     eligibility: options.eligibility,
@@ -57,31 +58,31 @@ function add(list, runtime, path, options) {
 
 function addClaude(list, home, ancestors) {
   add(list, "claude-code", join(home, ".claude", "skills"), {
-    kind: "canonical", origin: "user", eligibility: "yes", precedence: 20
+    kind: "canonical", origin: "user", eligibility: "yes", precedence: 20, boundary: home
   });
   ancestors.forEach((path, index) => add(list, "claude-code", join(path, ".claude", "skills"), {
-    kind: "canonical", origin: "project", eligibility: "yes", precedence: 30 + index
+    kind: "canonical", origin: "project", eligibility: "yes", precedence: 30 + index, boundary: path
   }));
   add(list, "claude-code", join(home, ".claude", "plugins", "cache"), {
-    kind: "cache", origin: "plugin-cache", eligibility: "no"
+    kind: "cache", origin: "plugin-cache", eligibility: "no", boundary: home
   });
 }
 
 function addCodex(list, home, ancestors) {
   add(list, "codex", join(home, ".agents", "skills"), {
-    kind: "canonical", origin: "user", eligibility: "yes"
+    kind: "canonical", origin: "user", eligibility: "yes", boundary: home
   });
   ancestors.forEach((path) => add(list, "codex", join(path, ".agents", "skills"), {
-    kind: "canonical", origin: "project", eligibility: "yes"
+    kind: "canonical", origin: "project", eligibility: "yes", boundary: path
   }));
   add(list, "codex", "/etc/codex/skills", {
-    kind: "canonical", origin: "admin", eligibility: "yes"
+    kind: "canonical", origin: "admin", eligibility: "yes", boundary: "/etc"
   });
   add(list, "codex", join(home, ".codex", "skills"), {
-    kind: "legacy", origin: "legacy-observed", eligibility: "unknown"
+    kind: "legacy", origin: "legacy-observed", eligibility: "unknown", boundary: home
   });
   add(list, "codex", join(home, ".codex", "plugins", "cache"), {
-    kind: "cache", origin: "plugin-cache", eligibility: "no"
+    kind: "cache", origin: "plugin-cache", eligibility: "no", boundary: home
   });
 }
 
@@ -92,7 +93,7 @@ function addCursor(list, home, ancestors) {
     [[".claude", "skills"], "compat-user"],
     [[".codex", "skills"], "compat-user"]
   ]) add(list, "cursor", join(home, ...relative), {
-    kind: "canonical", origin, eligibility: "yes"
+    kind: "canonical", origin, eligibility: "yes", boundary: home
   });
   for (const ancestor of ancestors) {
     for (const [relative, origin] of [
@@ -101,35 +102,35 @@ function addCursor(list, home, ancestors) {
       [[".claude", "skills"], "compat-project"],
       [[".codex", "skills"], "compat-project"]
     ]) add(list, "cursor", join(ancestor, ...relative), {
-      kind: "canonical", origin, eligibility: "yes"
+      kind: "canonical", origin, eligibility: "yes", boundary: ancestor
     });
   }
   add(list, "cursor", join(home, ".cursor", "skills-cursor"), {
-    kind: "internal", origin: "bundled-observed", eligibility: "unknown"
+    kind: "internal", origin: "bundled-observed", eligibility: "unknown", boundary: home
   });
 }
 
 function addOpenClaw(list, home, workspace, explicitWorkspace) {
   add(list, "openclaw", join(workspace, "skills"), {
-    kind: "canonical", origin: "workspace", eligibility: explicitWorkspace ? "yes" : "unknown", precedence: 10, maxDiscoveryDepth: 6
+    kind: "canonical", origin: "workspace", eligibility: explicitWorkspace ? "yes" : "unknown", precedence: 10, maxDiscoveryDepth: 6, boundary: workspace
   });
   add(list, "openclaw", join(workspace, ".agents", "skills"), {
-    kind: "canonical", origin: "workspace-agents", eligibility: explicitWorkspace ? "yes" : "unknown", precedence: 20, maxDiscoveryDepth: 6
+    kind: "canonical", origin: "workspace-agents", eligibility: explicitWorkspace ? "yes" : "unknown", precedence: 20, maxDiscoveryDepth: 6, boundary: workspace
   });
   add(list, "openclaw", join(home, ".agents", "skills"), {
-    kind: "canonical", origin: "personal-agent", eligibility: "yes", precedence: 30, maxDiscoveryDepth: 6
+    kind: "canonical", origin: "personal-agent", eligibility: "yes", precedence: 30, maxDiscoveryDepth: 6, boundary: home
   });
   add(list, "openclaw", join(home, ".openclaw", "skills"), {
-    kind: "canonical", origin: "managed-local", eligibility: "yes", precedence: 40, maxDiscoveryDepth: 6
+    kind: "canonical", origin: "managed-local", eligibility: "yes", precedence: 40, maxDiscoveryDepth: 6, boundary: home
   });
 }
 
 function addHermes(list, home) {
   add(list, "hermes", join(home, ".hermes", "skills"), {
-    kind: "canonical", origin: "user", eligibility: "yes", precedence: 10
+    kind: "canonical", origin: "user", eligibility: "yes", precedence: 10, boundary: home
   });
   add(list, "hermes", join(home, ".hermes", "hermes-agent", "skills"), {
-    kind: "source", origin: "bundled-seed", eligibility: "no"
+    kind: "source", origin: "bundled-seed", eligibility: "no", boundary: home
   });
 }
 

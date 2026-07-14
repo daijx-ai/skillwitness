@@ -5,12 +5,20 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: Do not paste credentials, private skill bodies, conversations, or unredacted home paths.
+      value: Start with the synthetic demo or a minimal synthetic Skill. Do not paste credentials, private skill bodies, conversations, or unredacted absolute home paths.
+  - type: input
+    id: version
+    attributes:
+      label: SkillWitness version
+      description: Run `skillwitness --version` and paste only the version.
+      placeholder: 0.2.0-rc.1
+    validations:
+      required: true
   - type: textarea
     id: behavior
     attributes:
       label: Observed behavior
-      description: Include the command, redacted output, OS, Node version, and runtime version.
+      description: Include the command, redacted output, OS, Node version, and runtime version. Prefer a synthetic reproduction over a real inventory.
     validations:
       required: true
   - type: textarea
@@ -27,4 +35,5 @@ body:
       options:
         - label: I removed secrets, conversations, private skill bodies, and absolute home paths.
           required: true
-
+        - label: I reproduced this with synthetic data, or explained why that is not possible.
+          required: true

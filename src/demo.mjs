@@ -1,4 +1,5 @@
 import { RUNTIMES } from "./runtime-registry.mjs";
+import { relationDiagnostics } from "./relation-diagnostics.mjs";
 
 function state(value, reason, evidenceIds = []) {
   return { state: value, reason, evidenceIds };
@@ -19,10 +20,15 @@ function absentRuntime() {
 }
 
 function presentRuntime(path, id, prefix, copied = "unknown") {
+  const copiedReason = copied === "yes"
+    ? "declared-source-exact-hash"
+    : copied === "no"
+      ? "declared-source-content-drift"
+      : "no-declared-source";
   return {
     present: state("yes", "readable-skill-file", [`${prefix}-present`]),
     portable_valid: state("yes", "portable-profile-passed", [`${prefix}-valid`]),
-    copied: state(copied, copied === "yes" ? "declared-source-exact-hash" : "no-declared-source", copied === "yes" ? [`${prefix}-copy`] : []),
+    copied: state(copied, copiedReason, ["yes", "no"].includes(copied) ? [`${prefix}-copy`] : []),
     eligible_by_path: state("yes", "documented-runtime-root", [`${prefix}-eligible`]),
     runtime_discovered: state("unknown", "no-runtime-owned-catalog-receipt"),
     enabled: state("unknown", "no-runtime-owned-enable-receipt"),
@@ -37,7 +43,8 @@ export function demoReport() {
   runtimes["claude-code"] = presentRuntime(
     "~/.claude/skills/portable-demo/SKILL.md",
     "demo-instance-1",
-    "demo-claude"
+    "demo-claude",
+    "no"
   );
   runtimes.codex = presentRuntime(
     "~/.agents/skills/portable-demo/SKILL.md",
@@ -45,8 +52,8 @@ export function demoReport() {
     "demo-codex",
     "yes"
   );
-  return {
-    schemaVersion: "0.1",
+  const report = {
+    schemaVersion: "0.2",
     generatedAt: "2026-07-11T06:00:00.000Z",
     readOnly: true,
     synthetic: true,
@@ -102,7 +109,7 @@ export function demoReport() {
         path: "~/.claude/skills/portable-demo/SKILL.md",
         name: "portable-demo",
         nameSource: "frontmatter",
-        contentHash: "sha256:demo",
+        contentHash: "sha256:demo-drifted",
         symlink: false,
         validation: {
           status: "valid",
@@ -160,6 +167,14 @@ export function demoReport() {
     skills: [{ id: "skill:portable-demo", name: "portable-demo", runtimes }],
     relations: [
       {
+        type: "drift",
+        skill: "portable-demo",
+        instanceId: "demo-instance-1",
+        sourceInstanceId: "demo-source-1",
+        match: "drifted",
+        path: "~/.claude/skills/portable-demo/SKILL.md"
+      },
+      {
         type: "copy",
         skill: "portable-demo",
         instanceId: "demo-instance-2",
@@ -179,6 +194,7 @@ export function demoReport() {
       },
       { id: "demo-claude-valid", kind: "validation", runtime: "claude-code", claim: "portable-profile-passed", result: "yes" },
       { id: "demo-claude-eligible", kind: "path", runtime: "claude-code", claim: "documented-runtime-root", result: "yes" },
+      { id: "demo-claude-copy", kind: "content", runtime: "claude-code", claim: "declared-source-content-relation", result: "no", contentHash: "sha256:demo-drifted" },
       { id: "demo-codex-present", kind: "filesystem", runtime: "codex", claim: "skill-file-present", result: "yes", locator: "~/.agents/skills/portable-demo/SKILL.md" },
       { id: "demo-codex-valid", kind: "validation", runtime: "codex", claim: "portable-profile-passed", result: "yes" },
       { id: "demo-codex-eligible", kind: "path", runtime: "codex", claim: "documented-runtime-root", result: "yes" },
@@ -186,12 +202,19 @@ export function demoReport() {
     ],
     findings: [
       {
+        code: "SKILL_CONTENT_DRIFT",
+        severity: "warning",
+        skill: "portable-demo"
+      },
+      {
         code: "RUNTIME_STATES_UNPROVEN",
         severity: "info",
         runtime: "claude-code",
         skill: "portable-demo"
       }
     ],
-    summary: { instances: 3, skills: 1, errors: 0, warnings: 0, unknownStates: 16 }
+    summary: { instances: 3, skills: 1, errors: 0, warnings: 1, unknownStates: 15 }
   };
+  report.diagnostics = relationDiagnostics(report);
+  return report;
 }

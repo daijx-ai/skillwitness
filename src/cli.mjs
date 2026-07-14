@@ -11,10 +11,16 @@ import { renderExplanation, renderTerminal } from "./render-terminal.mjs";
 import { buildRuntimeRoots, resolveUserPath, RUNTIMES } from "./runtime-registry.mjs";
 import { validateSkillPath } from "./validate.mjs";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0-rc.1";
+const PUBLIC_COMMAND = "npx --yes github:daijx66-crypto/skillwitness";
 
 const HELP = `SkillWitness ${VERSION}
 Validate Agent Skills and separate path evidence from runtime proof.
+
+First minute:
+  ${PUBLIC_COMMAND} --demo
+  ${PUBLIC_COMMAND} explain portable-demo --demo
+  ${PUBLIC_COMMAND} validate <skill-directory> --strict
 
 Usage:
   skillwitness validate [PATH...] [--json] [--strict]
@@ -109,8 +115,24 @@ function renderValidation(results, home) {
   for (const result of results) {
     lines.push(`${result.valid ? "PASS" : result.status.toUpperCase()} ${redactPath(result.path, home)}`);
     for (const item of result.findings) lines.push(`  ${item.code}${item.field ? ` · ${item.field}` : ""}`);
+    lines.push(`  Next: ${validationNextStep(result)}`);
   }
   return `${lines.join("\n")}\n`;
+}
+
+function validationNextStep(result) {
+  const codes = new Set((result.findings || []).map((finding) => finding.code));
+  if (result.valid) return "Run skillwitness inventory to check runtime placement; placement still does not prove loading.";
+  if (codes.has("SKILL_FILE_MISSING")) {
+    return "Pass a Skill directory containing SKILL.md, or pass the SKILL.md file itself.";
+  }
+  if (codes.has("SYMLINK_ESCAPE")) {
+    return "Replace the escaping symlink, or validate its trusted target directly.";
+  }
+  if (result.status === "unsupported") {
+    return "Simplify the required YAML fields to portable scalars, then rerun with --strict.";
+  }
+  return "Fix the listed portable-profile fields, then rerun with --strict.";
 }
 
 export async function runCli(inputArgs = [], context = {}) {

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0",
+  "lastReviewed": "2026-07-14",
+  "policy": {
+    "authority": "Registry claims require current first-party documentation.",
+    "freshness": "Run npm run check:sources before changing a root, eligibility, or precedence rule.",
+    "unknownRule": "If first-party documentation is missing or ambiguous, preserve unknown instead of inferring runtime behavior."
+  },
+  "specification": {
+    "id": "agent-skills",
+    "sourceUrl": "https://agentskills.io/specification",
+    "lastVerified": "2026-07-14"
+  },
+  "runtimes": [
+    {
+      "runtimeId": "claude-code",
+      "sourceUrl": "https://code.claude.com/docs/en/skills",
+      "lastVerified": "2026-07-14",
+      "registryClaims": ["user and project skill roots", "plugin cache is not activation evidence"]
+    },
+    {
+      "runtimeId": "codex",
+      "sourceUrl": "https://developers.openai.com/codex/skills/",
+      "lastVerified": "2026-07-14",
+      "registryClaims": ["user, project, and admin skill roots", "path presence does not prove loading"]
+    },
+    {
+      "runtimeId": "cursor",
+      "sourceUrl": "https://cursor.com/docs/skills",
+      "lastVerified": "2026-07-14",
+      "registryClaims": ["user and project compatibility roots", "undocumented precedence remains unknown"]
+    },
+    {
+      "runtimeId": "openclaw",
+      "sourceUrl": "https://docs.openclaw.ai/tools/skills",
+      "lastVerified": "2026-07-14",
+      "registryClaims": ["workspace, personal, and managed roots", "only documented precedence can imply shadowing"]
+    },
+    {
+      "runtimeId": "hermes",
+      "sourceUrl": "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/docs/user-guide/features/skills.md",
+      "humanUrl": "https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/skills.md",
+      "lastVerified": "2026-07-14",
+      "registryClaims": ["user skill root", "bundled source tree is not an active root"]
+    }
+  ]
+}

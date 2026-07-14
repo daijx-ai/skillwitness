@@ -1,4 +1,5 @@
 import { redactPath, stableSort } from "./path-utils.mjs";
+import { relationDiagnostics } from "./relation-diagnostics.mjs";
 
 function cleanPath(value, home) {
   if (typeof value !== "string") return value;
@@ -93,8 +94,8 @@ export function projectReport(report) {
     ...(item.field ? { field: item.field } : {}),
     ...(item.path ? { path: cleanPath(item.path, home) } : {})
   }));
-  return stableSort({
-    schemaVersion: report.schemaVersion || "0.1",
+  const projected = {
+    schemaVersion: report.schemaVersion || "0.2",
     generatedAt: report.generatedAt,
     readOnly: true,
     synthetic: Boolean(report.synthetic),
@@ -109,5 +110,7 @@ export function projectReport(report) {
     evidence,
     findings,
     summary: { ...(report.summary || {}) }
-  });
+  };
+  projected.diagnostics = relationDiagnostics(projected);
+  return stableSort(projected);
 }

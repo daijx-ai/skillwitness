@@ -5,17 +5,17 @@ import {
   statSync
 } from "node:fs";
 import { basename, join, relative, sep } from "node:path";
-import { redactPath, sha256 } from "./path-utils.mjs";
+import {
+  findDisallowedSymlinkSync,
+  isPathInside,
+  redactPath,
+  sha256
+} from "./path-utils.mjs";
 import { validateSkillPathSync } from "./validate.mjs";
 
 const MAX_DIRECTORIES = 50_000;
 const MAX_SKILLS = 10_000;
 const MAX_DEPTH = 12;
-
-function isInside(target, root) {
-  const child = relative(root, target);
-  return child === "" || (child !== ".." && !child.startsWith(`..${sep}`));
-}
 
 function scanRoot(root, home, limits, allowedRealRoots, currentRootRealPath) {
   const instances = [];
@@ -24,6 +24,28 @@ function scanRoot(root, home, limits, allowedRealRoots, currentRootRealPath) {
   let readable = true;
   let complete = true;
   try {
+    if (findDisallowedSymlinkSync(root.path, {
+      boundary: root.boundary,
+      allowedRealRoots: []
+    })) {
+      findings.push({
+        code: "ROOT_SYMLINK_DISALLOWED",
+        severity: "warning",
+        runtime: root.runtime,
+        path: redactPath(root.path, home)
+      });
+      return { root: { ...root, exists: true, readable: false, complete: false }, instances, findings };
+    }
+    const rootLinkStat = lstatSync(root.path);
+    if (rootLinkStat.isSymbolicLink()) {
+      findings.push({
+        code: "ROOT_SYMLINK_DISALLOWED",
+        severity: "warning",
+        runtime: root.runtime,
+        path: redactPath(root.path, home)
+      });
+      return { root: { ...root, exists: true, readable: false, complete: false }, instances, findings };
+    }
     const rootStat = statSync(root.path);
     if (!rootStat.isDirectory()) {
       return { root: { ...root, exists: true, readable: false, complete: false }, instances, findings };
@@ -76,16 +98,19 @@ function scanRoot(root, home, limits, allowedRealRoots, currentRootRealPath) {
         let realPath = path;
         let symlink = entry.isSymbolicLink();
         let fileIdentityFingerprint = null;
+        let escapedSymlink = false;
         try {
           realPath = realpathSync(path);
           symlink ||= lstatSync(path).isSymbolicLink();
-          const targetStat = statSync(path);
-          fileIdentityFingerprint = sha256(`${targetStat.dev}:${targetStat.ino}`);
+          symlink ||= current.viaDirectorySymlink;
+          escapedSymlink = symlink && !allowedRealRoots.some((allowedRoot) => isPathInside(realPath, allowedRoot));
+          if (!escapedSymlink) {
+            const targetStat = statSync(realPath);
+            fileIdentityFingerprint = sha256(`${targetStat.dev}:${targetStat.ino}`);
+          }
         } catch {
           // The validator records unreadable targets.
         }
-        symlink ||= current.viaDirectorySymlink;
-        const escapedSymlink = symlink && !allowedRealRoots.some((allowedRoot) => isInside(realPath, allowedRoot));
         const validation = escapedSymlink
           ? {
             status: "invalid",
@@ -94,7 +119,7 @@ function scanRoot(root, home, limits, allowedRealRoots, currentRootRealPath) {
             contentHash: null,
             symlink: true
           }
-          : validateSkillPathSync(path);
+          : validateSkillPathSync(path, { allowedRealRoots });
         const name = validation.name || basename(current.path);
         let rootEligibility = root.eligibility;
         if (Number.isFinite(root.maxDiscoveryDepth) && current.depth > root.maxDiscoveryDepth) {
@@ -102,7 +127,7 @@ function scanRoot(root, home, limits, allowedRealRoots, currentRootRealPath) {
         }
         if (root.runtime === "openclaw" &&
             ["workspace", "workspace-agents"].includes(root.origin) &&
-            symlink && !isInside(realPath, currentRootRealPath)) {
+            symlink && !isPathInside(realPath, currentRootRealPath)) {
           rootEligibility = "no";
         }
         const logicalPath = relative(root.path, path).split(sep).join("/");
@@ -140,7 +165,7 @@ function scanRoot(root, home, limits, allowedRealRoots, currentRootRealPath) {
         try {
           const target = realpathSync(path);
           if (statSync(path).isDirectory()) {
-            if (allowedRealRoots.some((allowedRoot) => isInside(target, allowedRoot))) {
+            if (allowedRealRoots.some((allowedRoot) => isPathInside(target, allowedRoot))) {
               stack.push({ path, depth: current.depth + 1, viaDirectorySymlink: true });
             } else {
               complete = false;
@@ -185,6 +210,11 @@ export function scanInventory({ roots, home }) {
   const rootRealPaths = new Map();
   const allowedRealRoots = roots.flatMap((root) => {
     try {
+      if (findDisallowedSymlinkSync(root.path, {
+        boundary: root.boundary,
+        allowedRealRoots: []
+      })) return [];
+      if (lstatSync(root.path).isSymbolicLink()) return [];
       if (!statSync(root.path).isDirectory()) return [];
       const realPath = realpathSync(root.path);
       rootRealPaths.set(root.id, realPath);

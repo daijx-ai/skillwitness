@@ -1,4 +1,5 @@
 import { projectReport } from "./report-projector.mjs";
+import { relationDiagnostics } from "./relation-diagnostics.mjs";
 import { RUNTIMES } from "./runtime-registry.mjs";
 import { stateCell } from "./render-terminal.mjs";
 
@@ -15,6 +16,7 @@ export function renderHtml(input) {
   const report = projectReport(input);
   const runtimeIds = report.scope?.platforms || RUNTIMES.map((runtime) => runtime.id);
   const runtimes = RUNTIMES.filter((runtime) => runtimeIds.includes(runtime.id));
+  const diagnostics = report.diagnostics || relationDiagnostics(report);
   const rows = report.skills.map((skill) => `
           <tr>
             <th scope="row">${escapeHtml(skill.name)}</th>
@@ -23,6 +25,14 @@ export function renderHtml(input) {
   const findings = report.findings.length
     ? report.findings.map((item) => `<li><code>${escapeHtml(item.code)}</code>${item.skill ? ` · ${escapeHtml(item.skill)}` : ""}</li>`).join("")
     : "<li>No findings in this report.</li>";
+  const attention = diagnostics.length
+    ? `<section class="attention"><h2>Needs attention</h2>${diagnostics.map((item) => `
+      <article class="diagnostic">
+        <p><code>${escapeHtml(item.code)}</code> · <strong>${escapeHtml(item.skill)}</strong></p>
+        <p>${escapeHtml(item.summary)}</p>
+        <p class="next"><strong>Next:</strong> ${escapeHtml(item.nextStep)}</p>
+      </article>`).join("")}</section>`
+    : "";
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -50,8 +60,13 @@ export function renderHtml(input) {
     thead th { color:var(--muted); font-size:12px; text-transform:uppercase; }
     tbody code { color:var(--lime); }
     .proof { color:var(--amber); }
+    .attention { border-color:var(--amber); }
+    .diagnostic { display:grid; grid-template-columns:minmax(180px,.7fr) minmax(280px,1.3fr); gap:12px 28px; padding:18px 0; border-bottom:1px solid var(--line); }
+    .diagnostic p { margin:0; }
+    .diagnostic code,.next strong { color:var(--amber); }
+    .next { grid-column:2; color:var(--muted); }
     ul { padding-left:20px; color:var(--muted); }
-    @media (max-width:700px) { main { padding-top:36px; } .stats { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:700px) { main { padding-top:36px; } .stats { grid-template-columns:repeat(2,1fr); } .diagnostic { grid-template-columns:1fr; } .next { grid-column:auto; } }
   </style>
 </head>
 <body>
@@ -65,6 +80,7 @@ export function renderHtml(input) {
       <div class="stat"><strong>${report.summary.errors ?? 0}</strong>errors</div>
       <div class="stat"><strong>${report.summary.unknownStates ?? 0}</strong>unknown checks</div>
     </div>
+    ${attention}
     <section>
       <h2>Evidence matrix</h2>
       <p class="scroll-hint">Scroll horizontally to inspect every runtime →</p>

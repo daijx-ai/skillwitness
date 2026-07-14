@@ -1,0 +1,457 @@
+{
+  "diagnostics": [
+    {
+      "code": "drift",
+      "nextStep": "Compare ~/.claude/skills/portable-demo/SKILL.md with the declared source before changing either file.",
+      "severity": "warning",
+      "skill": "portable-demo",
+      "summary": "Claude Code differs from the declared source; Codex matches it."
+    }
+  ],
+  "evidence": [
+    {
+      "claim": "skill-file-present",
+      "id": "demo-claude-present",
+      "kind": "filesystem",
+      "locator": "~/.claude/skills/portable-demo/SKILL.md",
+      "result": "yes",
+      "runtime": "claude-code"
+    },
+    {
+      "claim": "portable-profile-passed",
+      "id": "demo-claude-valid",
+      "kind": "validation",
+      "result": "yes",
+      "runtime": "claude-code"
+    },
+    {
+      "claim": "documented-runtime-root",
+      "id": "demo-claude-eligible",
+      "kind": "path",
+      "result": "yes",
+      "runtime": "claude-code"
+    },
+    {
+      "claim": "declared-source-content-relation",
+      "contentHash": "sha256:demo-drifted",
+      "id": "demo-claude-copy",
+      "kind": "content",
+      "result": "no",
+      "runtime": "claude-code"
+    },
+    {
+      "claim": "skill-file-present",
+      "id": "demo-codex-present",
+      "kind": "filesystem",
+      "locator": "~/.agents/skills/portable-demo/SKILL.md",
+      "result": "yes",
+      "runtime": "codex"
+    },
+    {
+      "claim": "portable-profile-passed",
+      "id": "demo-codex-valid",
+      "kind": "validation",
+      "result": "yes",
+      "runtime": "codex"
+    },
+    {
+      "claim": "documented-runtime-root",
+      "id": "demo-codex-eligible",
+      "kind": "path",
+      "result": "yes",
+      "runtime": "codex"
+    },
+    {
+      "claim": "declared-source-exact-hash",
+      "contentHash": "sha256:demo",
+      "id": "demo-codex-copy",
+      "kind": "content",
+      "result": "yes",
+      "runtime": "codex"
+    }
+  ],
+  "findings": [
+    {
+      "code": "SKILL_CONTENT_DRIFT",
+      "severity": "warning",
+      "skill": "portable-demo"
+    },
+    {
+      "code": "RUNTIME_STATES_UNPROVEN",
+      "runtime": "claude-code",
+      "severity": "info",
+      "skill": "portable-demo"
+    }
+  ],
+  "generatedAt": "2026-07-11T06:00:00.000Z",
+  "instances": [
+    {
+      "contentHash": "sha256:demo-drifted",
+      "id": "demo-instance-1",
+      "name": "portable-demo",
+      "nameSource": "frontmatter",
+      "path": "~/.claude/skills/portable-demo/SKILL.md",
+      "rootId": "claude-code:canonical:0",
+      "rootKind": "canonical",
+      "rootOrigin": "user",
+      "runtime": "claude-code",
+      "symlink": false,
+      "validation": {
+        "bodyLength": 92,
+        "byteLength": 196,
+        "descriptionLength": 43,
+        "findings": [],
+        "name": "portable-demo",
+        "status": "valid",
+        "valid": true
+      }
+    },
+    {
+      "contentHash": "sha256:demo",
+      "id": "demo-instance-2",
+      "name": "portable-demo",
+      "nameSource": "frontmatter",
+      "path": "~/.agents/skills/portable-demo/SKILL.md",
+      "rootId": "codex:canonical:0",
+      "rootKind": "canonical",
+      "rootOrigin": "user",
+      "runtime": "codex",
+      "symlink": false,
+      "validation": {
+        "bodyLength": 92,
+        "byteLength": 196,
+        "descriptionLength": 43,
+        "findings": [],
+        "name": "portable-demo",
+        "status": "valid",
+        "valid": true
+      }
+    },
+    {
+      "contentHash": "sha256:demo",
+      "id": "demo-source-1",
+      "name": "portable-demo",
+      "nameSource": "frontmatter",
+      "path": "~/source-skills/portable-demo/SKILL.md",
+      "rootId": "source:source:0",
+      "rootKind": "source",
+      "rootOrigin": "declared-source",
+      "runtime": "source",
+      "symlink": false,
+      "validation": {
+        "bodyLength": 92,
+        "byteLength": 196,
+        "descriptionLength": 43,
+        "findings": [],
+        "name": "portable-demo",
+        "status": "valid",
+        "valid": true
+      }
+    }
+  ],
+  "readOnly": true,
+  "relations": [
+    {
+      "instanceId": "demo-instance-1",
+      "match": "drifted",
+      "path": "~/.claude/skills/portable-demo/SKILL.md",
+      "skill": "portable-demo",
+      "sourceInstanceId": "demo-source-1",
+      "type": "drift"
+    },
+    {
+      "instanceId": "demo-instance-2",
+      "match": "exact",
+      "path": "~/.agents/skills/portable-demo/SKILL.md",
+      "skill": "portable-demo",
+      "sourceInstanceId": "demo-source-1",
+      "type": "copy"
+    }
+  ],
+  "roots": [
+    {
+      "complete": true,
+      "eligibility": "yes",
+      "exists": true,
+      "id": "claude-code:canonical:0",
+      "kind": "canonical",
+      "origin": "user",
+      "path": "~/.claude/skills",
+      "precedence": 20,
+      "readable": true,
+      "runtime": "claude-code"
+    },
+    {
+      "complete": true,
+      "eligibility": "yes",
+      "exists": true,
+      "id": "codex:canonical:0",
+      "kind": "canonical",
+      "origin": "user",
+      "path": "~/.agents/skills",
+      "precedence": null,
+      "readable": true,
+      "runtime": "codex"
+    },
+    {
+      "complete": true,
+      "eligibility": "not_applicable",
+      "exists": true,
+      "id": "source:source:0",
+      "kind": "source",
+      "origin": "declared-source",
+      "path": "~/source-skills",
+      "precedence": null,
+      "readable": true,
+      "runtime": "source"
+    }
+  ],
+  "schemaVersion": "0.2",
+  "scope": {
+    "platforms": [
+      "claude-code",
+      "codex",
+      "cursor",
+      "openclaw",
+      "hermes"
+    ],
+    "sourceRoots": [
+      "~/source-skills"
+    ]
+  },
+  "skills": [
+    {
+      "id": "skill:portable-demo",
+      "name": "portable-demo",
+      "runtimes": {
+        "claude-code": {
+          "copied": {
+            "evidenceIds": [
+              "demo-claude-copy"
+            ],
+            "reason": "declared-source-content-drift",
+            "state": "no"
+          },
+          "eligible_by_path": {
+            "evidenceIds": [
+              "demo-claude-eligible"
+            ],
+            "reason": "documented-runtime-root",
+            "state": "yes"
+          },
+          "enabled": {
+            "evidenceIds": [],
+            "reason": "no-runtime-owned-enable-receipt",
+            "state": "unknown"
+          },
+          "instanceIds": [
+            "demo-instance-1"
+          ],
+          "invoked": {
+            "evidenceIds": [],
+            "reason": "no-runtime-owned-invocation-receipt",
+            "state": "unknown"
+          },
+          "paths": [
+            "~/.claude/skills/portable-demo/SKILL.md"
+          ],
+          "portable_valid": {
+            "evidenceIds": [
+              "demo-claude-valid"
+            ],
+            "reason": "portable-profile-passed",
+            "state": "yes"
+          },
+          "present": {
+            "evidenceIds": [
+              "demo-claude-present"
+            ],
+            "reason": "readable-skill-file",
+            "state": "yes"
+          },
+          "runtime_discovered": {
+            "evidenceIds": [],
+            "reason": "no-runtime-owned-catalog-receipt",
+            "state": "unknown"
+          }
+        },
+        "codex": {
+          "copied": {
+            "evidenceIds": [
+              "demo-codex-copy"
+            ],
+            "reason": "declared-source-exact-hash",
+            "state": "yes"
+          },
+          "eligible_by_path": {
+            "evidenceIds": [
+              "demo-codex-eligible"
+            ],
+            "reason": "documented-runtime-root",
+            "state": "yes"
+          },
+          "enabled": {
+            "evidenceIds": [],
+            "reason": "no-runtime-owned-enable-receipt",
+            "state": "unknown"
+          },
+          "instanceIds": [
+            "demo-instance-2"
+          ],
+          "invoked": {
+            "evidenceIds": [],
+            "reason": "no-runtime-owned-invocation-receipt",
+            "state": "unknown"
+          },
+          "paths": [
+            "~/.agents/skills/portable-demo/SKILL.md"
+          ],
+          "portable_valid": {
+            "evidenceIds": [
+              "demo-codex-valid"
+            ],
+            "reason": "portable-profile-passed",
+            "state": "yes"
+          },
+          "present": {
+            "evidenceIds": [
+              "demo-codex-present"
+            ],
+            "reason": "readable-skill-file",
+            "state": "yes"
+          },
+          "runtime_discovered": {
+            "evidenceIds": [],
+            "reason": "no-runtime-owned-catalog-receipt",
+            "state": "unknown"
+          }
+        },
+        "cursor": {
+          "copied": {
+            "evidenceIds": [],
+            "reason": "not-present",
+            "state": "not_applicable"
+          },
+          "eligible_by_path": {
+            "evidenceIds": [],
+            "reason": "not-present",
+            "state": "not_applicable"
+          },
+          "enabled": {
+            "evidenceIds": [],
+            "reason": "no-runtime-receipt",
+            "state": "unknown"
+          },
+          "instanceIds": [],
+          "invoked": {
+            "evidenceIds": [],
+            "reason": "no-runtime-receipt",
+            "state": "unknown"
+          },
+          "paths": [],
+          "portable_valid": {
+            "evidenceIds": [],
+            "reason": "not-present",
+            "state": "not_applicable"
+          },
+          "present": {
+            "evidenceIds": [],
+            "reason": "no-instance",
+            "state": "no"
+          },
+          "runtime_discovered": {
+            "evidenceIds": [],
+            "reason": "no-runtime-receipt",
+            "state": "unknown"
+          }
+        },
+        "hermes": {
+          "copied": {
+            "evidenceIds": [],
+            "reason": "not-present",
+            "state": "not_applicable"
+          },
+          "eligible_by_path": {
+            "evidenceIds": [],
+            "reason": "not-present",
+            "state": "not_applicable"
+          },
+          "enabled": {
+            "evidenceIds": [],
+            "reason": "no-runtime-receipt",
+            "state": "unknown"
+          },
+          "instanceIds": [],
+          "invoked": {
+            "evidenceIds": [],
+            "reason": "no-runtime-receipt",
+            "state": "unknown"
+          },
+          "paths": [],
+          "portable_valid": {
+            "evidenceIds": [],
+            "reason": "not-present",
+            "state": "not_applicable"
+          },
+          "present": {
+            "evidenceIds": [],
+            "reason": "no-instance",
+            "state": "no"
+          },
+          "runtime_discovered": {
+            "evidenceIds": [],
+            "reason": "no-runtime-receipt",
+            "state": "unknown"
+          }
+        },
+        "openclaw": {
+          "copied": {
+            "evidenceIds": [],
+            "reason": "not-present",
+            "state": "not_applicable"
+          },
+          "eligible_by_path": {
+            "evidenceIds": [],
+            "reason": "not-present",
+            "state": "not_applicable"
+          },
+          "enabled": {
+            "evidenceIds": [],
+            "reason": "no-runtime-receipt",
+            "state": "unknown"
+          },
+          "instanceIds": [],
+          "invoked": {
+            "evidenceIds": [],
+            "reason": "no-runtime-receipt",
+            "state": "unknown"
+          },
+          "paths": [],
+          "portable_valid": {
+            "evidenceIds": [],
+            "reason": "not-present",
+            "state": "not_applicable"
+          },
+          "present": {
+            "evidenceIds": [],
+            "reason": "no-instance",
+            "state": "no"
+          },
+          "runtime_discovered": {
+            "evidenceIds": [],
+            "reason": "no-runtime-receipt",
+            "state": "unknown"
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "instances": 3,
+    "skills": 1,
+    "unknownStates": 15,
+    "warnings": 1
+  },
+  "synthetic": true
+}

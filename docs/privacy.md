@@ -33,7 +33,7 @@ Reports do not include the description text, body text, unknown metadata values,
 
 ## Traversal controls
 
-Discovery is bounded to 50,000 directories, 10,000 skill files, depth 12, and 512 KiB per file. A skill-directory symlink is followed only when its target remains inside a registered root; escape targets are skipped. File and directory symlinks can therefore be labeled as aliases rather than copies without allowing arbitrary traversal.
+Discovery is bounded to 50,000 directories, 10,000 skill files, depth 12, and 512 KiB per file. Each traversed path component must remain inside its registered root after realpath resolution. Escaping directory or file symlinks are skipped; in-bound symlinks can still be labeled as aliases rather than copies without allowing arbitrary traversal.
 
 ## Synthetic demo
 
