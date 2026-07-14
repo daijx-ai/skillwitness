@@ -13,12 +13,13 @@
     "instances",
     "skills",
     "relations",
+    "diagnostics",
     "evidence",
     "findings",
     "summary"
   ],
   "properties": {
-    "schemaVersion": { "const": "0.1" },
+    "schemaVersion": { "const": "0.2" },
     "generatedAt": { "type": "string", "format": "date-time" },
     "readOnly": { "const": true },
     "synthetic": { "type": "boolean" },
@@ -27,6 +28,7 @@
     "instances": { "type": "array", "items": { "$ref": "#/$defs/instance" } },
     "skills": { "type": "array", "items": { "$ref": "#/$defs/skill" } },
     "relations": { "type": "array", "items": { "$ref": "#/$defs/relation" } },
+    "diagnostics": { "type": "array", "items": { "$ref": "#/$defs/diagnostic" } },
     "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
     "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
     "summary": { "$ref": "#/$defs/summary" }
@@ -178,6 +180,18 @@
         "contentHash": { "type": "string" },
         "match": { "enum": ["exact", "drifted", "unknown"] },
         "reason": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "diagnostic": {
+      "type": "object",
+      "required": ["code", "severity", "skill", "summary", "nextStep"],
+      "properties": {
+        "code": { "enum": ["drift", "collision_unknown"] },
+        "severity": { "enum": ["warning"] },
+        "skill": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 },
+        "nextStep": { "type": "string", "minLength": 1 }
       },
       "additionalProperties": false
     },

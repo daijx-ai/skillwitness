@@ -92,11 +92,15 @@ test("help and version are successful, side-effect-free commands", async (t) => 
   for (const command of ["validate", "inventory", "explain", "report"]) {
     assert.match(help.stdout, new RegExp(`\\b${command}\\b`));
   }
+  assert.match(help.stdout, /First minute:/i);
+  assert.match(help.stdout, /npx --yes github:daijx66-crypto\/skillwitness --demo/);
+  assert.match(help.stdout, /npx --yes github:daijx66-crypto\/skillwitness explain portable-demo --demo/);
+  assert.match(help.stdout, /npx --yes github:daijx66-crypto\/skillwitness validate <skill-directory> --strict/);
 
   const version = await invokeCli(["--version"], context);
   assert.equal(version.exitCode, 0);
   assert.equal(version.stderr, "");
-  assert.match(version.stdout.trim(), /^(?:SkillWitness\s+)?0\.1\.0$/i);
+  assert.match(version.stdout.trim(), /^(?:SkillWitness\s+)?0\.2\.0-rc\.1$/i);
   assert.equal(statPathExists(missingHome), false);
 });
 
@@ -161,6 +165,31 @@ test("validate --strict reports portable findings and exits 1", async (t) => {
   assert.equal(strict.stderr, "");
   assert.match(strict.stdout, /REQUIRED_FIELD_MISSING/);
   assert.match(strict.stdout, /description/i);
+  assert.match(strict.stdout, /Next: Fix the listed portable-profile fields, then rerun with --strict\./);
+});
+
+test("validate gives a concrete next step for success and a missing SKILL.md", async (t) => {
+  const { base, home, cwd } = makeSandbox(t);
+  const valid = join(base, "skills", "valid-skill");
+  mkdirSync(valid, { recursive: true });
+  writeFileSync(join(valid, "SKILL.md"), [
+    "---",
+    "name: valid-skill",
+    "description: Use when testing the first validation path.",
+    "---",
+    "",
+    "# Valid skill",
+    ""
+  ].join("\n"));
+
+  const success = await invokeCli(["validate", valid, "--strict"], { home, cwd });
+  assert.equal(success.exitCode, 0);
+  assert.match(success.stdout, /Next: Run skillwitness inventory to check runtime placement/);
+
+  const missing = await invokeCli(["validate", join(base, "missing-skill"), "--strict"], { home, cwd });
+  assert.equal(missing.exitCode, 1);
+  assert.match(missing.stdout, /SKILL_FILE_MISSING/);
+  assert.match(missing.stdout, /Next: Pass a Skill directory containing SKILL\.md/);
 });
 
 test("--demo is in-memory, ignores a nonexistent home, and renders PVE???", async (t) => {
@@ -179,6 +208,9 @@ test("--demo is in-memory, ignores a nonexistent home, and renders PVE???", asyn
   assert.equal(result.exitCode, 0);
   assert.equal(result.stderr, "");
   assert.match(result.stdout, /PVE\?\?\?/);
+  assert.match(result.stdout, /ATTENTION[\s\S]*drift[\s\S]*portable-demo/i);
+  assert.match(result.stdout, /Claude Code differs from the declared source/i);
+  assert.match(result.stdout, /Next: Compare ~\/\.claude\/skills\/portable-demo\/SKILL\.md/i);
   assert.doesNotMatch(result.stdout, new RegExp(escapeRegExp(missing)));
   assert.equal(statPathExists(missing), false);
 });
@@ -232,6 +264,7 @@ test("terminal inventory and explain keep later runtime states unknown", async (
   const terminal = renderTerminal(report);
   assert.equal(typeof terminal, "string");
   assert.match(terminal, /PVE\?\?\?/);
+  assert.match(terminal, /drift[\s\S]*Claude Code differs from the declared source/i);
 
   const secretHome = join(tmpdir(), "skillwitness-terminal-home-canary");
   const privateTerminal = renderTerminal(taintedReport(secretHome));
@@ -261,6 +294,25 @@ test("terminal inventory and explain keep later runtime states unknown", async (
     assert.match(explained.stdout, new RegExp(state, "i"));
   }
   assert.match(explained.stdout, /unknown/i);
+  assert.match(explained.stdout, /drift[\s\S]*Next: Compare/i);
+});
+
+test("demo exposes the same drift fact in JSON, terminal, explain, and HTML", () => {
+  const report = freshDemoReport();
+  const skill = report.skills.find((item) => item.name === "portable-demo");
+
+  assert.equal(skill.runtimes["claude-code"].copied.state, "no");
+  assert.equal(skill.runtimes.codex.copied.state, "yes");
+  assert.ok(report.relations.some((item) => item.type === "drift" && item.skill === "portable-demo"));
+  assert.ok(report.findings.some((item) => item.code === "SKILL_CONTENT_DRIFT" && item.skill === "portable-demo"));
+
+  const json = JSON.parse(renderJson(report));
+  assert.ok(json.relations.some((item) => item.type === "drift" && item.skill === "portable-demo"));
+  const diagnostic = json.diagnostics.find((item) => item.code === "drift" && item.skill === "portable-demo");
+  assert.ok(diagnostic);
+  assert.equal(diagnostic.nextStep, "Compare ~/.claude/skills/portable-demo/SKILL.md with the declared source before changing either file.");
+  assert.match(renderTerminal(report), /drift/);
+  assert.match(renderHtml(report), /<code>drift<\/code>/);
 });
 
 test("JSON is parseable, stable, schema-shaped, and privacy projected", () => {
@@ -272,7 +324,7 @@ test("JSON is parseable, stable, schema-shaped, and privacy projected", () => {
   assert.equal(typeof first, "string");
   assert.equal(first, second);
   const parsed = JSON.parse(first);
-  assert.equal(parsed.schemaVersion, "0.1");
+  assert.equal(parsed.schemaVersion, "0.2");
   assert.equal(parsed.readOnly, true);
   assert.equal(parsed.synthetic, true);
   for (const key of [
@@ -281,6 +333,7 @@ test("JSON is parseable, stable, schema-shaped, and privacy projected", () => {
     "instances",
     "skills",
     "relations",
+    "diagnostics",
     "evidence",
     "findings",
     "summary"
@@ -327,6 +380,9 @@ test("HTML is self-contained, escapes data, and leaks no body or home path", () 
   assert.match(html, /^<!doctype html>/i);
   assert.match(html, /<style(?:\s|>)/i);
   assert.match(html, /PVE\?\?\?/);
+  assert.match(html, /Needs attention/);
+  assert.match(html, /<code>drift<\/code>/);
+  assert.match(html, /Compare ~\/\.claude\/skills\/portable-demo\/SKILL\.md/);
   assert.match(html, /&lt;img(?:\s|&)/i);
   assert.doesNotMatch(html, new RegExp(escapeRegExp(HTML_PAYLOAD)));
   assert.doesNotMatch(html, new RegExp(escapeRegExp(secretHome)));

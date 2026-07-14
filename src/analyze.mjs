@@ -1,5 +1,6 @@
 import { RUNTIMES } from "./runtime-registry.mjs";
 import { redactPath } from "./path-utils.mjs";
+import { relationDiagnostics } from "./relation-diagnostics.mjs";
 
 function state(value, reason, evidenceIds = []) {
   return { state: value, reason, evidenceIds };
@@ -352,8 +353,8 @@ export function analyzeInventory({
       runtime.invoked
     ].filter((item) => item.state === "unknown").length, 0), 0);
 
-  return {
-    schemaVersion: "0.1",
+  const report = {
+    schemaVersion: "0.2",
     generatedAt,
     readOnly: true,
     synthetic,
@@ -375,4 +376,6 @@ export function analyzeInventory({
       unknownStates
     }
   };
+  report.diagnostics = relationDiagnostics(report);
+  return report;
 }

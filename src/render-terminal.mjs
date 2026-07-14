@@ -1,4 +1,5 @@
 import { RUNTIMES } from "./runtime-registry.mjs";
+import { relationDiagnostics } from "./relation-diagnostics.mjs";
 
 function mark(value, letter) {
   if (value?.state === "yes") return letter;
@@ -30,12 +31,22 @@ export function renderTerminal(report) {
   const skillCount = report.summary?.skills ?? skills.length;
   const instanceCount = report.summary?.instances ?? 0;
   const runtimeCount = runtimes.length;
+  const diagnostics = report.diagnostics || relationDiagnostics(report);
   const lines = [
-    "SkillWitness 0.1.0",
+    "SkillWitness 0.2.0-rc.1",
     `READ-ONLY · ${runtimeCount} ${runtimeCount === 1 ? "runtime" : "runtimes"} · ${skillCount} ${skillCount === 1 ? "skill" : "skills"} · ${instanceCount} ${instanceCount === 1 ? "instance" : "instances"}`,
-    "",
-    `${"Skill".padEnd(28)} ${runtimes.map((runtime) => runtime.label.padEnd(12)).join(" ")}`
+    ""
   ];
+  if (diagnostics.length) {
+    lines.push("ATTENTION");
+    for (const diagnostic of diagnostics) lines.push(
+      `[${diagnostic.code}] ${safeText(diagnostic.skill, 80)}`,
+      `  ${diagnostic.summary}`,
+      `  Next: ${diagnostic.nextStep}`
+    );
+    lines.push("");
+  }
+  lines.push(`${"Skill".padEnd(28)} ${runtimes.map((runtime) => runtime.label.padEnd(12)).join(" ")}`);
   if (!skills.length) lines.push("(no skills found)");
   for (const skill of skills) {
     lines.push(
@@ -54,7 +65,13 @@ export function renderTerminal(report) {
 export function renderExplanation(report, name) {
   const skill = (report.skills || []).find((item) => item.name === name);
   if (!skill) return null;
+  const diagnostics = (report.diagnostics || relationDiagnostics(report)).filter((item) => item.skill === name);
   const lines = [`SkillWitness explain: ${safeText(skill.name, 80)}`, ""];
+  for (const diagnostic of diagnostics) lines.push(
+    `[${diagnostic.code}] ${diagnostic.summary}`,
+    `Next: ${diagnostic.nextStep}`,
+    ""
+  );
   for (const runtime of RUNTIMES) {
     const value = skill.runtimes?.[runtime.id];
     if (!value || value.present?.state === "no") continue;

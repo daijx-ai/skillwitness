@@ -10,6 +10,8 @@ Please use GitHub's private vulnerability reporting for this repository. Do not 
 
 ## Local safety model
 
-SkillWitness is read-only. It scans only documented runtime roots and paths explicitly supplied on the command line. It does not execute skill scripts, load runtime configuration, launch an agent, or make network requests.
+SkillWitness is read-only. It scans only documented runtime roots and paths explicitly supplied on the command line. The CLI does not execute skill scripts, load runtime configuration, launch an agent, or make network requests.
 
-Directory traversal is bounded. A skill-directory symlink is followed only when its target remains inside a registered root; escape targets are skipped and reported. Reports omit skill bodies and descriptions, and rewrite paths under the selected home as `~`.
+Maintainers can explicitly run `npm run check:sources` to verify public documentation URLs. That development-only command makes network requests, is excluded from the published package, and is not called by the CLI or default test suite.
+
+Directory traversal is bounded. Every traversed path component must remain inside the registered root after realpath resolution. Escaping directory or file symlinks are skipped and reported; in-bound aliases remain visible as aliases. Reports omit skill bodies and descriptions, and rewrite paths under the selected home as `~`.

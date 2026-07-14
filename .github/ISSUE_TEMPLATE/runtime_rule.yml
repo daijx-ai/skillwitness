@@ -1,0 +1,43 @@
+name: Runtime rule update
+description: Report a runtime root, eligibility, or precedence rule that changed.
+title: "runtime: "
+labels: [runtime-rule]
+body:
+  - type: markdown
+    attributes:
+      value: Runtime behavior changes require a current first-party source. Do not include private runtime configuration or real home paths.
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: Runtime
+      options: [Claude Code, Codex, Cursor, OpenClaw, Hermes]
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: First-party source URL
+      description: Link directly to the current official documentation or official source repository.
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: Registry claim that changed
+      description: State the root, eligibility, or precedence claim and quote only the minimum relevant wording.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Synthetic reproduction
+      description: Provide a minimal synthetic directory layout and command. Do not upload a real inventory by default.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed secrets, private configuration, skill bodies, and absolute home paths.
+          required: true

@@ -11,8 +11,13 @@ SkillWitness validates Agent Skills, maps their placement across Claude Code, Co
 ```text
 $ npx --yes github:daijx66-crypto/skillwitness --demo
 
-SkillWitness 0.1.0
+SkillWitness 0.2.0-rc.1
 READ-ONLY · 5 runtimes · 1 skill · 3 instances
+
+ATTENTION
+[drift] portable-demo
+  Claude Code differs from the declared source; Codex matches it.
+  Next: Compare ~/.claude/skills/portable-demo/SKILL.md with the declared source before changing either file.
 
 Skill                        Claude Code  Codex        Cursor       OpenClaw     Hermes
 portable-demo                PVE???       PVE???       ---???       ---???       ---???
@@ -22,6 +27,8 @@ letter = yes · - = no/not-applicable · ? = unknown
 ```
 
 [Open the synthetic report](https://daijx66-crypto.github.io/skillwitness/demo.html) · [See the evidence model](#what-the-matrix-proves)
+
+![A synthetic SkillWitness drift diagnosis](https://raw.githubusercontent.com/daijx66-crypto/skillwitness/main/docs/assets/skillwitness-drift-demo.gif)
 
 ## Why this exists
 
@@ -37,26 +44,22 @@ That distinction matters when a skill exists on disk but does not appear in a ru
 
 ## Quick start
 
-Node.js 22 or newer is required. SkillWitness has zero runtime dependencies and makes no network requests.
+Node.js 22 or newer is required. No account, API key, configuration, or upload is needed. SkillWitness has zero runtime dependencies and makes no network requests after acquisition; the `npx github:` command downloads the public source from GitHub.
 
 ```bash
-# Safe synthetic demo: never scans your home directory
+# 1. See a real conflict without scanning your home directory
 npx --yes github:daijx66-crypto/skillwitness --demo
 
-# Validate one skill
+# 2. Explain what differs and what to do next
+npx --yes github:daijx66-crypto/skillwitness explain portable-demo --demo
+
+# 3. Validate one Skill directory
 npx --yes github:daijx66-crypto/skillwitness validate ./my-skill --strict
-
-# Inventory the documented roots on this machine
-npx --yes github:daijx66-crypto/skillwitness inventory
-
-# Explain one logical skill across runtimes
-npx --yes github:daijx66-crypto/skillwitness explain brainstorming
-
-# Write a self-contained local report
-npx --yes github:daijx66-crypto/skillwitness report --html ./skillwitness-report.html
 ```
 
-No npm package is published. These commands install the current GitHub source into npm's temporary execution cache.
+The first two commands use only in-memory synthetic evidence. The third reads only the named Skill boundary and returns a concrete next step. The directory name must match the frontmatter `name` (`my-skill` in this example). No npm package is published; `npx github:` uses npm's temporary execution cache.
+
+When ready, run `inventory` to inspect documented roots or `report --html ./skillwitness-report.html` to write a self-contained local report. `skillwitness --help` contains the same first-minute path, so the full README is not required.
 
 ## What the matrix proves
 
@@ -73,7 +76,7 @@ Each runtime cell always has six positions:
 
 `letter` means yes, `-` means no or not applicable, and `?` means unknown.
 
-v0.1 performs a static, read-only scan. It can prove `P`, `V`, and sometimes `E`. It deliberately leaves `D`, `A`, and `I` unknown because a path alone cannot prove them.
+v0.2 RC performs a static, read-only scan. It can prove `P`, `V`, and sometimes `E`. It deliberately leaves `D`, `A`, and `I` unknown because a path alone cannot prove them.
 
 ## Portable validation
 
@@ -102,7 +105,7 @@ skillwitness inventory [--platform all] [--json]
 
 The default registry follows current first-party documentation and labels noncanonical roots:
 
-| Runtime | Canonical evidence in v0.1 | Important boundary |
+| Runtime | Canonical evidence in v0.2 RC | Important boundary |
 |---|---|---|
 | Claude Code | user and project `.claude/skills` | plugin cache is present-only evidence |
 | Codex | user/project `.agents/skills`, admin skills | `~/.codex/skills` is labeled legacy-observed; duplicate names coexist |
@@ -161,17 +164,17 @@ SkillWitness is read-only by construction:
 - never reads conversations, config values, credentials, cookies, environment variables, or telemetry;
 - never executes a skill, agent runtime, setup command, or hook;
 - never renders skill bodies, description text, or unknown metadata values;
-- follows a skill-directory symlink only when its target stays inside a registered root, then labels it as an alias;
+- requires every traversed path component to remain inside its registered root, while preserving in-bound aliases;
 - rewrites paths under the selected home as `~`;
 - ships self-contained reports with no remote scripts, fonts, analytics, or requests.
 
-See [the full privacy model](docs/privacy.md) and [security policy](SECURITY.md).
+See [the full privacy model](https://github.com/daijx66-crypto/skillwitness/blob/main/docs/privacy.md) and [security policy](https://github.com/daijx66-crypto/skillwitness/blob/main/SECURITY.md).
 
 ## What this does not prove
 
 SkillWitness does not prove that a skill is enabled, invoked, correct, secure, behaviorally effective, or authored by a particular publisher. A digest identifies bytes observed in this run; it is not a signature.
 
-It is also not an installer, sync manager, marketplace, LLM judge, behavior benchmark, or telemetry dashboard. See [alternatives and complementary tools](docs/alternatives.md).
+It is also not an installer, sync manager, marketplace, LLM judge, behavior benchmark, or telemetry dashboard. See [alternatives and complementary tools](https://github.com/daijx66-crypto/skillwitness/blob/main/docs/alternatives.md).
 
 ## Runtime sources
 
@@ -184,7 +187,9 @@ The registry and evidence vocabulary are based on first-party documentation:
 - [OpenClaw skills](https://docs.openclaw.ai/tools/skills)
 - [Hermes skills](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/skills.md)
 
-Runtime conventions can change. Please open an issue with a current first-party source when a root or precedence rule drifts.
+The machine-readable [`docs/runtime-sources.json`](https://github.com/daijx66-crypto/skillwitness/blob/main/docs/runtime-sources.json) records the registry source and review date for every runtime. Maintainers can explicitly run `npm run check:sources` to check those public URLs; this development-only network check is not part of the CLI, the default test suite, or the published package.
+
+Runtime conventions can change. Please use the runtime-rule issue template with a current first-party source when a root or precedence rule drifts. For ordinary bugs, start with the privacy-safe [synthetic diagnostic sample](https://github.com/daijx66-crypto/skillwitness/blob/main/docs/examples/diagnostic-sample.json).
 
 ## Development
 

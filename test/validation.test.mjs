@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -138,6 +138,62 @@ test('rejects a valid name that does not match its parent directory', async (t) 
   assert.equal(result.valid, false);
   const finding = expectFinding(result, 'NAME_DIRECTORY_MISMATCH');
   assert.equal(finding.field, 'name');
+});
+
+test('rejects a SKILL.md symlink that escapes an explicitly validated directory', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'skillwitness-validation-symlink-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+
+  const namedDirectory = join(root, 'escaped-skill');
+  const outsideDirectory = join(root, 'outside');
+  const outsideFile = join(outsideDirectory, 'SKILL.md');
+  await mkdir(namedDirectory, { recursive: true });
+  await mkdir(outsideDirectory, { recursive: true });
+  await writeFile(outsideFile, skillDocument({ name: 'escaped-skill' }));
+  await symlink(outsideFile, join(namedDirectory, 'SKILL.md'));
+
+  const result = await validateSkillPath(namedDirectory);
+
+  assert.equal(result.status, 'invalid');
+  assert.equal(result.valid, false);
+  assert.equal(result.contentHash, null);
+  assert.equal(result.symlink, true);
+  expectFinding(result, 'SYMLINK_ESCAPE');
+});
+
+test('rejects an explicitly validated directory that is itself a symlink', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'skillwitness-validation-input-link-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+
+  const outsideDirectory = join(root, 'outside', 'linked-skill');
+  await mkdir(outsideDirectory, { recursive: true });
+  await writeFile(join(outsideDirectory, 'SKILL.md'), skillDocument({ name: 'linked-skill' }));
+  const linkedDirectory = join(root, 'linked-skill');
+  await symlink(outsideDirectory, linkedDirectory);
+
+  const result = await validateSkillPath(linkedDirectory);
+
+  assert.equal(result.status, 'invalid');
+  assert.equal(result.contentHash, null);
+  expectFinding(result, 'SYMLINK_ESCAPE');
+});
+
+test('rejects an explicitly validated path with a symlinked ancestor component', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'skillwitness-validation-ancestor-link-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+
+  const outsideParent = join(root, 'outside-parent');
+  const outsideDirectory = join(outsideParent, 'ancestor-skill');
+  await mkdir(outsideDirectory, { recursive: true });
+  await writeFile(join(outsideDirectory, 'SKILL.md'), skillDocument({ name: 'ancestor-skill' }));
+  const linkedParent = join(root, 'linked-parent');
+  await symlink(outsideParent, linkedParent);
+
+  const result = await validateSkillPath(join(linkedParent, 'ancestor-skill'));
+
+  assert.equal(result.status, 'invalid');
+  assert.equal(result.contentHash, null);
+  expectFinding(result, 'SYMLINK_ESCAPE');
 });
 
 test('rejects a description longer than 1024 characters', () => {

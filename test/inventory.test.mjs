@@ -165,6 +165,40 @@ test("missing registered roots are normal absence, not scan errors", (t) => {
   );
 });
 
+test("a registered runtime root symlink cannot authorize an outside tree", (t) => {
+  const { home, cwd, workspace, base } = makeSandbox(t);
+  const outsideRoot = join(base, "outside-skill-root");
+  writeSkill(outsideRoot, "private-skill", "PRIVATE_ROOT_CANARY_DO_NOT_HASH");
+  const registeredRoot = join(home, ".claude", "skills");
+  mkdirSync(dirname(registeredRoot), { recursive: true });
+  symlinkSync(outsideRoot, registeredRoot);
+
+  const roots = buildRuntimeRoots({ platform: "claude-code", home, cwd, workspace });
+  const scanned = scanInventory({ roots, home });
+
+  assert.equal(scanned.instances.some((instance) => instance.name === "private-skill"), false);
+  assert.ok(scanned.findings.some((finding) =>
+    finding.code === "ROOT_SYMLINK_DISALLOWED" && finding.path === "~/.claude/skills"
+  ));
+  assert.doesNotMatch(JSON.stringify(scanned), /PRIVATE_ROOT_CANARY_DO_NOT_HASH/);
+});
+
+test("a symlinked ancestor cannot authorize an outside registered runtime root", (t) => {
+  const { home, cwd, workspace, base } = makeSandbox(t);
+  const outsideClaude = join(base, "outside-claude");
+  writeSkill(join(outsideClaude, "skills"), "private-ancestor-skill", "PRIVATE_ANCESTOR_CANARY_DO_NOT_HASH");
+  symlinkSync(outsideClaude, join(home, ".claude"));
+
+  const roots = buildRuntimeRoots({ platform: "claude-code", home, cwd, workspace });
+  const scanned = scanInventory({ roots, home });
+
+  assert.equal(scanned.instances.some((instance) => instance.name === "private-ancestor-skill"), false);
+  assert.ok(scanned.findings.some((finding) =>
+    finding.code === "ROOT_SYMLINK_DISALLOWED" && finding.path === "~/.claude/skills"
+  ));
+  assert.doesNotMatch(JSON.stringify(scanned), /PRIVATE_ANCESTOR_CANARY_DO_NOT_HASH/);
+});
+
 test("identical bytes without a declared source prove same content, not copying", (t) => {
   const { home, cwd, workspace } = makeSandbox(t);
   writeSkill(join(home, ".claude", "skills"), "same-bytes");
