@@ -1,15 +1,23 @@
 # SkillWitness
 
-[![CI](https://github.com/daijx66-crypto/skillwitness/actions/workflows/ci.yml/badge.svg)](https://github.com/daijx66-crypto/skillwitness/actions/workflows/ci.yml)
-[![Pages](https://github.com/daijx66-crypto/skillwitness/actions/workflows/pages.yml/badge.svg)](https://daijx66-crypto.github.io/skillwitness/)
+[![CI](https://github.com/daijx-ai/skillwitness/actions/workflows/ci.yml/badge.svg)](https://github.com/daijx-ai/skillwitness/actions/workflows/ci.yml)
+[![Pages](https://github.com/daijx-ai/skillwitness/actions/workflows/pages.yml/badge.svg)](https://daijx-ai.github.io/skillwitness/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-c8ff66.svg)](LICENSE)
 
-**A valid `SKILL.md` is not proof your agent loaded it.**
+**I installed a skill. Did my agent use it on this run?**
 
-SkillWitness validates Agent Skills, maps their placement across Claude Code, Codex, Cursor, OpenClaw, and Hermes, and labels every unproven runtime state as `unknown`.
+[**Check what your evidence proves →**](https://daijx-ai.github.io/skillwitness/#check) · [Download the offline demo (ZIP)](https://daijx-ai.github.io/skillwitness/SkillWitness-demo.zip)
+
+Try the 30-second guide without installing anything or sharing logs. For offline use, unzip the demo and open `index.html`.
+
+<img src="docs/skillwitness.gif" width="320" alt="Local synthetic demo. Zero errors leave skill use unknown. A call in run 41 cannot prove use in run 42. A runtime event matching both the skill and run 42 supports that call.">
+
+SkillWitness checks skill files and paths across Claude Code, Codex, Cursor, OpenClaw and Hermes. In the [synthetic report](https://daijx-ai.github.io/skillwitness/demo.html), Codex shows `PVE???` for `portable-demo`. The file passed validation in an eligible location. Discovery, enablement and invocation are still **unknown**.
+
+To confirm one use, look for **the runtime’s own invocation event** identifying the exact skill and the run in question. A listing, an enabled switch or the agent saying “I used it” leaves that question open. If the runtime exposes no such record, keep the answer unknown. SkillWitness v0.1 does not collect these events.
 
 ```text
-$ npx --yes github:daijx66-crypto/skillwitness --demo
+$ npx --yes github:daijx-ai/skillwitness --demo
 
 SkillWitness 0.1.0
 READ-ONLY · 5 runtimes · 1 skill · 3 instances
@@ -21,7 +29,7 @@ P present · V portable-valid · E eligible-by-path · D runtime-discovered · A
 letter = yes · - = no/not-applicable · ? = unknown
 ```
 
-[Open the synthetic report](https://daijx66-crypto.github.io/skillwitness/demo.html) · [See the evidence model](#what-the-matrix-proves)
+[See the evidence model](#what-the-matrix-proves)
 
 ## Why this exists
 
@@ -41,19 +49,22 @@ Node.js 22 or newer is required. SkillWitness has zero runtime dependencies and 
 
 ```bash
 # Safe synthetic demo: never scans your home directory
-npx --yes github:daijx66-crypto/skillwitness --demo
+npx --yes github:daijx-ai/skillwitness --demo
+
+# See why invocation is unknown for portable-demo
+npx --yes github:daijx-ai/skillwitness explain portable-demo --demo
 
 # Validate one skill
-npx --yes github:daijx66-crypto/skillwitness validate ./my-skill --strict
+npx --yes github:daijx-ai/skillwitness validate ./my-skill --strict
 
 # Inventory the documented roots on this machine
-npx --yes github:daijx66-crypto/skillwitness inventory
+npx --yes github:daijx-ai/skillwitness inventory
 
 # Explain one logical skill across runtimes
-npx --yes github:daijx66-crypto/skillwitness explain brainstorming
+npx --yes github:daijx-ai/skillwitness explain brainstorming
 
 # Write a self-contained local report
-npx --yes github:daijx66-crypto/skillwitness report --html ./skillwitness-report.html
+npx --yes github:daijx-ai/skillwitness report --html ./skillwitness-report.html
 ```
 
 No npm package is published. These commands install the current GitHub source into npm's temporary execution cache.
@@ -146,7 +157,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - uses: daijx66-crypto/skillwitness@v0.1.0
+      - uses: daijx-ai/skillwitness@v0.1.0
         with:
           path: path/to/skill
 ```
@@ -189,7 +200,7 @@ Runtime conventions can change. Please open an issue with a current first-party 
 ## Development
 
 ```bash
-git clone https://github.com/daijx66-crypto/skillwitness.git
+git clone https://github.com/daijx-ai/skillwitness.git
 cd skillwitness
 npm install
 npm run check

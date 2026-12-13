@@ -34,11 +34,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/daijx66-crypto/skillwitness.git"
+    "url": "git+https://github.com/daijx-ai/skillwitness.git"
   },
   "bugs": {
-    "url": "https://github.com/daijx66-crypto/skillwitness/issues"
+    "url": "https://github.com/daijx-ai/skillwitness/issues"
   },
-  "homepage": "https://daijx66-crypto.github.io/skillwitness/"
+  "homepage": "https://daijx-ai.github.io/skillwitness/"
 }
 
