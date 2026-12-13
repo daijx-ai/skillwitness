@@ -19,17 +19,36 @@
     .brand span { color:var(--acid); }
     .navlinks { display:flex; gap:24px; color:var(--muted); }
     .navlinks a { text-decoration:none; }
-    .hero { min-height:710px; display:grid; grid-template-columns:1.12fr .88fr; gap:64px; align-items:center; padding:86px 0 96px; }
-    .eyebrow { color:var(--acid); font:700 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:uppercase; letter-spacing:.14em; }
-    h1 { margin:18px 0 26px; max-width:820px; font-size:clamp(54px,7vw,104px); line-height:.92; letter-spacing:-.072em; }
-    .hero p { max-width:720px; color:var(--muted); font-size:clamp(18px,2vw,23px); }
-    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:34px; }
+    .hero { display:grid; grid-template-columns:1fr 1fr; column-gap:6%; row-gap:16px; align-items:center; padding:68px 0; overflow-anchor:none; }
+    .hero > * { min-width:0; }
+    .eyebrow { color:var(--acid); font:700 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:uppercase; letter-spacing:.12em; }
+    h1 { margin:18px 0 24px; font-size:clamp(50px,6vw,84px); line-height:.99; letter-spacing:-.06em; }
+    .hero p { color:var(--muted); margin:0; }
+    .intro { align-self:end; }
+    .guide { grid-column:2; grid-row:1/3; }
+    #downloads { align-self:start; }
+    .intro p { max-width:44ch; font-size:19px; }
     .button { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 19px; border:1px solid var(--line); text-decoration:none; font-weight:750; }
     .button.primary { background:var(--acid); border-color:var(--acid); color:#0a0d0b; }
-    .terminal { border:1px solid var(--line); background:var(--panel); box-shadow:12px 12px 0 #050607; overflow:hidden; }
-    .terminal-head { display:flex; justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--line); color:var(--muted); font:12px ui-monospace,SFMono-Regular,Menlo,monospace; }
-    pre { margin:0; padding:22px; overflow:auto; color:#dce3e9; font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace; }
-    .acid { color:var(--acid); } .amber { color:var(--amber); } .red { color:var(--red); }
+    .guide { border:1px solid var(--line); background:var(--panel); padding:clamp(16px,3vw,32px); }
+    .guide > label { display:block; font-weight:700; font-size:20px; }
+    select { display:block; width:100%; margin:12px 0; padding:12px 8px; border:1px solid #747d86; color:var(--ink); background:var(--bg); font:inherit; color-scheme:dark; }
+    :focus-visible { outline:3px solid var(--acid); outline-offset:3px; }
+    #matches { margin:0; border:0; padding:0; }
+    #matches legend { color:var(--muted); padding:0; }
+    #matches label { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; }
+    input { width:18px; height:18px; margin:0; accent-color:var(--acid); }
+    .answer { padding:18px 0; border-top:1px solid var(--line); margin-top:14px; }
+    #verdict { display:block; font-size:22px; line-height:1.25; margin-bottom:8px; color:var(--amber); }
+    #verdict.met, .sample a { color:var(--acid); }
+    .sample { font-size:14px; border-top:1px solid var(--line); padding-top:16px; }
+    .sample code { color:var(--ink); }
+    #downloads { display:flex; flex-wrap:wrap; gap:0 22px; }
+    #downloads[hidden] { display:none; }
+    #downloads a { display:inline-flex; align-items:center; min-height:44px; color:var(--acid); text-underline-offset:4px; }
+    .sample a, .sample button { display:inline-block; margin:8px 16px 0 0; text-decoration:underline; text-underline-offset:4px; }
+    .sample button { background:none; padding:0; border:0; color:var(--acid); font:inherit; cursor:pointer; }
+    #call { color:var(--amber); }
     section { border-top:1px solid var(--line); padding:86px 0; }
     .section-head { display:grid; grid-template-columns:.8fr 1.2fr; gap:40px; margin-bottom:48px; }
     h2 { margin:0; font-size:clamp(34px,5vw,64px); line-height:1; letter-spacing:-.05em; }
@@ -56,52 +75,112 @@
     .install { display:grid; grid-template-columns:1fr auto; gap:20px; align-items:center; padding:28px; border:1px solid var(--line); background:var(--panel); }
     .install code { overflow-wrap:anywhere; font:15px ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--acid); }
     footer { display:flex; justify-content:space-between; gap:24px; padding:36px 0 56px; color:var(--muted); font-size:14px; }
-    @media (max-width:900px) { .hero,.section-head { grid-template-columns:1fr; } .hero { min-height:auto; } .ladder { grid-template-columns:repeat(3,1fr); } .step:nth-child(3) { border-right:0; } .step:nth-child(-n+3) { border-bottom:1px solid var(--line); } }
-    @media (max-width:620px) { .navlinks a:not(:last-child) { display:none; } .hero { padding:58px 0 72px; gap:42px; } .ladder { grid-template-columns:1fr 1fr; } .step:nth-child(3) { border-right:1px solid var(--line); } .step:nth-child(even) { border-right:0; } .step:nth-child(-n+4) { border-bottom:1px solid var(--line); } .truth { grid-template-columns:1fr; } .truth > div + div { border-left:0; border-top:1px solid var(--line); } .install { grid-template-columns:1fr; } .scroll-hint { display:block; } footer { flex-direction:column; } }
+    @media (max-width:900px) { .hero,.section-head { grid-template-columns:1fr; } .guide { grid-column:auto; grid-row:auto; } .hero { gap:26px; padding:40px 0; } .ladder { grid-template-columns:repeat(3,1fr); } .step:nth-child(3) { border-right:0; } .step:nth-child(-n+3) { border-bottom:1px solid var(--line); } }
+    @media (max-width:620px) { .navlinks a:not(:last-child) { display:none; } .hero { padding:24px 0 38px; gap:20px; } h1 { font-size:40px; margin:10px 0 14px; } .intro p { font-size:16px; } .sample { font-size:16px; } .sample a, .sample button { min-height:44px; line-height:44px; margin:0 12px 0 0; } .ladder { grid-template-columns:1fr 1fr; } .step:nth-child(3) { border-right:1px solid var(--line); } .step:nth-child(even) { border-right:0; } .step:nth-child(-n+4) { border-bottom:1px solid var(--line); } .truth { grid-template-columns:1fr; } .truth > div + div { border-left:0; border-top:1px solid var(--line); } .install { grid-template-columns:1fr; } .scroll-hint { display:block; } footer { flex-direction:column; } }
   </style>
 </head>
-<body>
+<body id="check">
   <div class="wrap">
-    <nav><a class="brand" href="./">Skill<span>Witness</span></a><div class="navlinks"><a href="#proof">Proof model</a><a href="demo.html">Synthetic receipt</a><a href="https://github.com/daijx66-crypto/skillwitness">GitHub ↗</a></div></nav>
+    <nav><a class="brand" href="#check">Skill<span>Witness</span></a><div class="navlinks"><a href="#proof">Proof model</a><a href="demo.html">Sample report</a><a href="https://github.com/daijx-ai/skillwitness">GitHub ↗</a></div></nav>
     <main>
       <div class="hero">
-        <div>
-          <div class="eyebrow">Read-only Agent Skills evidence</div>
-          <h1>Found is not loaded.</h1>
-          <p>Validate each observed <code>SKILL.md</code>. Map its Claude Code, Codex, Cursor, OpenClaw, and Hermes paths. Mark every unproven runtime claim as unknown.</p>
-          <div class="actions"><a class="button primary" href="https://github.com/daijx66-crypto/skillwitness">View on GitHub</a><a class="button" href="demo.html">Open synthetic receipt</a></div>
+        <div class="intro">
+          <div class="eyebrow">SkillWitness / 30-second check</div>
+          <h1>Did my agent use this skill?</h1>
+          <p>Choose what you saw for one skill in one run. This guide reads no files or logs.</p>
         </div>
-        <div class="terminal" aria-label="SkillWitness terminal example">
-          <div class="terminal-head"><span>skillwitness --demo · abridged</span><span>SYNTHETIC</span></div>
-          <pre><span class="acid">SkillWitness 0.1.0</span>
-READ-ONLY · 5 runtimes · 1 skill · 3 instances
-
-Skill              Claude   Codex
-portable-demo      <span class="acid">PVE</span><span class="amber">???</span>   <span class="acid">PVE</span><span class="amber">???</span>
-
-P present
-V portable-valid
-E eligible-by-path
-<span class="amber">D runtime-discovered ?</span>
-<span class="amber">A enabled            ?</span>
-<span class="amber">I invoked            ?</span></pre>
+        <div class="guide">
+          <label for="source">What evidence do you have?</label>
+          <select id="source" autocomplete="off">
+            <option value="file">I found the skill file</option>
+            <option value="catalog">The runtime lists the skill</option>
+            <option value="enabled">The skill is enabled</option>
+            <option value="reply">The agent says it used it</option>
+            <option value="event">The runtime recorded a call</option>
+          </select>
+          <fieldset id="matches" hidden>
+            <legend>Check the runtime’s own record of the call.</legend>
+            <label><input id="skill" type="checkbox" autocomplete="off">It identifies this exact skill.</label>
+            <label><input id="run" type="checkbox" autocomplete="off">It belongs to this run.</label>
+          </fieldset>
+          <div class="answer" role="status" aria-atomic="true">
+            <strong id="verdict">Invocation unknown</strong>
+            <p id="reason">Look for a call recorded by the runtime for this exact skill and run. Without that record, invocation stays unknown.</p>
+          </div>
+          <div class="sample">
+            <p id="scan"><code>portable-demo · PVE???</code> &nbsp; Synthetic example<br>
+              The file is valid and in an eligible location. Discovery, enablement and use remain unknown.</p>
+            <p id="example" hidden>Synthetic example · Change the boxes to compare<br>
+              <code>Target: portable-demo · run 42</code><br>
+              <code id="call"></code></p>
+            <button type="button" id="try">Try a call from another run</button>
+            <a href="demo.html">Sample report →</a>
+          </div>
         </div>
+        <div id="downloads" hidden><a href="SkillWitness-demo.zip" download>Offline demo (ZIP)</a><a href="skillwitness.gif" download>Download GIF</a></div>
       </div>
+      <script>
+        document.getElementById("downloads").hidden = location.protocol === "file:";
+        const source = document.getElementById("source");
+        const matches = document.getElementById("matches");
+        const skill = document.getElementById("skill");
+        const run = document.getElementById("run");
+        const verdict = document.getElementById("verdict");
+        const reason = document.getElementById("reason");
+        const sample = document.getElementById("try");
+        const call = document.getElementById("call");
+        const hints = {
+          file: "The file exists. To confirm use, look for a call recorded by the runtime for this skill and run.",
+          catalog: "The runtime discovered the skill. Check this run for an invocation event naming that skill.",
+          enabled: "The skill was enabled. Look for a separate record of the runtime calling it during this run.",
+          reply: "An agent can describe a skill without calling it. Check the runtime’s own events for this skill and run."
+        };
+
+        function update() {
+          const event = source.value === "event";
+          const exact = event && skill.checked && run.checked;
+          matches.hidden = !event;
+          document.getElementById("scan").hidden = event;
+          document.getElementById("example").hidden = !event;
+          call.textContent = `Called: ${skill.checked ? "portable-demo" : "other-skill"} · run ${run.checked ? 42 : 41}`;
+          sample.textContent = event ? "Back to the file example" : "Try a call from another run";
+          verdict.className = exact ? "met" : "";
+          verdict.textContent = exact ? "Meets the invocation criteria" : "Invocation unknown";
+          if (!event) reason.textContent = hints[source.value];
+          else if (!skill.checked) reason.textContent = "Match the skill identifier in the event. A shared name can refer to multiple skills.";
+          else if (!run.checked) reason.textContent = "Match the run ID or trace. An earlier call only counts for that earlier run.";
+          else reason.textContent = "Based on your selections, the event supports one call in this run. It says nothing about success or quality. This guide cannot verify the record.";
+        }
+
+        source.onchange = () => {
+          skill.checked = run.checked = false;
+          update();
+        };
+        skill.onchange = run.onchange = update;
+        sample.onclick = () => {
+          const tryEvent = source.value !== "event";
+          source.value = tryEvent ? "event" : "file";
+          skill.checked = tryEvent;
+          run.checked = false;
+          update();
+        };
+        update();
+      </script>
 
       <section id="proof">
-        <div class="section-head"><h2>Six claims. Never collapsed.</h2><p>A file can be present and valid without ever reaching the runtime. SkillWitness keeps each claim attached to the evidence that can actually support it.</p></div>
+        <div class="section-head"><h2>Read the six marks.</h2><p>SkillWitness v0.1 checks files and paths. It leaves the last three marks unknown, even if you have separate runtime evidence. A question mark means the scan cannot tell.</p></div>
         <div class="ladder">
           <div class="step"><b>P</b><h3>Present</h3><p>Readable regular SKILL.md.</p></div>
           <div class="step"><b>V</b><h3>Portable valid</h3><p>Metadata and document profile passed.</p></div>
           <div class="step"><b>E</b><h3>Eligible path</h3><p>Documented runtime root.</p></div>
           <div class="step unknown"><b>?</b><h3>Discovered</h3><p>Needs a runtime-owned catalog receipt.</p></div>
           <div class="step unknown"><b>?</b><h3>Enabled</h3><p>Needs runtime-owned enable evidence.</p></div>
-          <div class="step unknown"><b>?</b><h3>Invoked</h3><p>Needs an exact invocation receipt.</p></div>
+          <div class="step unknown"><b>?</b><h3>Invoked</h3><p>Needs a runtime event matching the exact skill and run.</p></div>
         </div>
       </section>
 
       <section>
-        <div class="section-head"><h2>One matrix. Five runtimes.</h2><p>Canonical roots, compatibility roots, legacy locations, plugin caches, sources, aliases, exact content, drift, and documented precedence stay visibly different.</p></div>
+        <div class="section-head"><h2>Five runtimes.</h2><p>Synthetic examples. Read one column at a time. A dash means no or not applicable. A question mark means unknown.</p></div>
         <p class="scroll-hint">Scroll horizontally to inspect every runtime →</p>
         <div class="matrix"><table><thead><tr><th>Skill</th><th>Claude Code</th><th>Codex</th><th>Cursor</th><th>OpenClaw</th><th>Hermes</th></tr></thead><tbody><tr><th>portable-demo</th><td>PVE???</td><td>PVE???</td><td>---???</td><td>---???</td><td>---???</td></tr><tr><th>cache-only</th><td>PV-???</td><td>---???</td><td>---???</td><td>---???</td><td>---???</td></tr><tr><th>drifted-skill</th><td>PVE???</td><td>PVE???</td><td>---???</td><td>---???</td><td>PVE???</td></tr></tbody></table></div>
       </section>
@@ -113,7 +192,7 @@ E eligible-by-path
 
       <section>
         <div class="section-head"><h2>Try the safe demo.</h2><p>The demo is fixed synthetic data. It never scans your home directory and requires no account, key, or runtime configuration.</p></div>
-        <div class="install"><code>npx --yes github:daijx66-crypto/skillwitness --demo</code><a class="button primary" href="https://github.com/daijx66-crypto/skillwitness#quick-start">Get started</a></div>
+        <div class="install"><code>npx --yes github:daijx-ai/skillwitness --demo</code><a class="button primary" href="https://github.com/daijx-ai/skillwitness#quick-start">Get started</a></div>
       </section>
     </main>
     <footer><span>SkillWitness · MIT · zero runtime dependencies</span><span>Path evidence is not activation proof.</span></footer>
